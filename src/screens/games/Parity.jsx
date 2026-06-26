@@ -57,10 +57,11 @@ const Parity = () => {
 
   useEffect(() => {
     setLoading(true);
-    const dusKaDamRef = ref(database, "dus-ka-dam/timer");
+    const dusKaDumRef = ref(database, "dus-ka-dum/timer");
 
-    try {
-      onValue(dusKaDamRef, (snapshot) => {
+    const unsubscribe = onValue(
+      dusKaDumRef,
+      (snapshot) => {
         const data = snapshot.val();
         if (data) {
           const key = Object.keys(data)[0];
@@ -69,11 +70,15 @@ const Parity = () => {
           setTimer(secondsToTime(time));
           setTime(time);
         }
-      });
-    } catch (error) {
-      console.log(error);
-    }
-    setLoading(false);
+        setLoading(false);
+      },
+      (error) => {
+        console.log(error);
+        setLoading(false);
+      }
+    );
+
+    return unsubscribe;
   }, []);
 
   useEffect(() => {
